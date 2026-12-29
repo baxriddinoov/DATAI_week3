@@ -17,7 +17,7 @@ def parse_sold_at(text: str) -> dt.datetime:
         raise ValueError
     
     if "T" in s:
-        if s.endswith("Z"):
+        if s.upper().endswith("Z"):
             s = s[:-1] + "+00:00"
         parsed = dt.datetime.fromisoformat(s)
         if parsed.tzinfo is None:
@@ -90,7 +90,10 @@ def parse_discount(text: str) -> Decimal:
     if s == "":
         return Decimal("0")
     if s.endswith("%"):
-        value = parse_decimal(s[:-1]) / Decimal("100")
+        num_text = s[:-1]
+        if num_text != num_text.strip():
+            raise ValueError(f"invalid discount: {text!r}")
+        value = parse_decimal(num_text) / Decimal("100")
     else:
         value = parse_decimal(s)
     if not (Decimal("0") <= value < Decimal("1")):
